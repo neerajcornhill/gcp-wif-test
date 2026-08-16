@@ -1,0 +1,30 @@
+name: Test GCP Workload Identity Federation
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  auth-test:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/YOUR_PROJECT_NUMBER/locations/global/workloadIdentityPools/YOUR_POOL_ID/providers/YOUR_PROVIDER_ID'
+          service_account: 'github-actions-sa@YOUR_PROJECT_ID.iam.gserviceaccount.com'
+
+      - name: Test Authentication
+        run: |
+          echo "Authentication successful!"
+          gcloud storage ls
